@@ -36,3 +36,13 @@ python -m streamlit run app.py
 O [aplicativo](app.py) lê o arquivo local com pandas e apresenta gráficos interativos com Plotly e Streamlit.
 
 Projeto acadêmico de **Mateus Ramos e Antonio Gabriel**, com dados simulados.
+
+## Comportamento dos clientes
+
+Na base completa, 97,7% dos clientes fizeram pelo menos dois pedidos. Essa proporção depende da duração da janela e não mede retorno mensal.
+
+- **Retenção** · Cada linha acompanha os clientes pela primeira compra observada no recorte. M1 mede a parcela que comprou no mês seguinte. O mapa cobre até M12, omite meses parciais e deixa em branco o futuro. Um cliente antigo pode parecer novo quando o início do período muda.
+- **Crescimento** · A variação da receita compara meses completos consecutivos. Meses sem vendas recebem zero. A variação fica indefinida se o mês anterior teve receita zero.
+- **RFM** · A [consulta SQLite](clientes.sql) usa dias desde a última compra, pedidos distintos e gasto acumulado. A função CUME_DIST preserva empates. Os cortes de 33% e 67% são exploratórios. A segmentação orienta hipóteses para campanhas e não estima a probabilidade de abandono.
+
+Para executar os testes de indicadores, filtros e reconciliação, use `python test_dashboard.py`.

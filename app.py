@@ -1,4 +1,5 @@
 from pathlib import Path
+import sqlite3
 
 import pandas as pd
 import plotly.express as px
@@ -42,9 +43,15 @@ def exibir(fig):
 
 arquivo = Path(__file__).with_name("base_dashboard.csv")
 base, falhas = carregar(arquivo, arquivo.stat().st_mtime_ns)
+st.markdown("""
+<style>
+.block-container {padding-top: 4rem; padding-inline: 3vw}
+[data-testid="stMetricValue"] {font-size: clamp(16px, 1.5vw, 26px)}
+[data-testid="stMetricValue"] > div {white-space: normal; overflow-wrap: anywhere}
+</style>""", unsafe_allow_html=True)
 st.title("Vendas no varejo gamer")
 st.caption("Estudo acadêmico com dados simulados · Mateus Ramos e Antonio Gabriel")
-with st.expander(f"Qualidade dos dados · {len(falhas)} pedido(s) excluído(s)"):
+with st.expander(f"Qualidade dos dados · Pedidos excluídos ({len(falhas)})"):
     st.write("Antes dos filtros, somamos os itens de cada pedido. Excluímos pedidos com subtotal ausente, total inconsistente ou diferença superior a R$ 0,01.")
     st.dataframe(falhas, use_container_width=True)
 
@@ -64,7 +71,7 @@ with st.sidebar:
     for campo, titulo in [("categoria", "Categoria"), ("nome_produto", "Produto"),
                           ("uf", "UF do cliente"), ("metodo_pagamento", "Pagamento"),
                           ("sexo", "Sexo cadastrado")]:
-        escolha = st.multiselect(titulo, sorted(base[campo].unique()), key="f_" + campo)
+        escolha = st.multiselect(titulo, sorted(base[campo].unique()), placeholder="Todas as opções", key="f_" + campo)
         if escolha:
             dados = dados[dados[campo].isin(escolha)]
     st.caption("Campos vazios incluem todas as opções.")
@@ -80,7 +87,7 @@ metricas = [
     ("Receita", "R$ " + br(receita)), ("Pedidos", br(pedidos)),
     ("Clientes", br(dados.id_cliente.nunique())), ("Unidades", br(dados.quantidade.sum())),
     ("Valor por pedido" if parcial else "Ticket médio", "R$ " + br(receita / pedidos, 2))]
-for coluna, (nome, valor) in zip(st.columns(5), metricas):
+for coluna, (nome, valor) in zip(st.columns([1.65, 1, 1, 1, 1.5]), metricas):
     coluna.metric(nome, valor)
 if parcial:
     st.caption("Valor por pedido considera apenas os itens selecionados nos pedidos que os incluem.")
@@ -91,7 +98,7 @@ volume = cat.Unidades.idxmax()
 st.info(f"**{lider}** responde por **{br(cat.iloc[0]['Participação (%)'], 1)}%** da receita. "
         f"Em volume, **{volume}** lidera com **{br(cat.loc[volume, 'Unidades'])}** unidades.")
 
-tendencia, ranking, detalhe = st.tabs(["Evolução", "Categorias e produtos", "Regiões e exportação"])
+tendencia, ranking, retencao, segmentos, detalhe = st.tabs(["Evolução", "Categorias e produtos", "Retenção", "Segmentos RFM", "Exportação"])
 with tendencia:
     a, b = st.columns(2)
     indicador = a.selectbox("Indicador", ["Receita", "Pedidos", "Unidades", "Clientes"])
@@ -103,6 +110,18 @@ with tendencia:
     fig.update_traces(mode="lines+markers", marker_size=5)
     exibir(fig)
     st.caption("Datas indicam o início de cada intervalo. Somente períodos com vendas aparecem. Os extremos podem cobrir períodos incompletos. Receita em reais.")
+    meses = pd.period_range(*periodo, freq="M")
+    completos = meses[(meses.start_time.date >= periodo[0]) & (meses.end_time.date <= periodo[1])]
+    mensal = dados.groupby(dados.data_pedido.dt.to_period("M")).preco_parcial.sum().reindex(completos, fill_value=0)
+    crescimento = (mensal / mensal.shift().replace(0, float("nan")) - 1) * 100
+    st.subheader("Crescimento mensal da receita")
+    if crescimento.count():
+        variacoes = crescimento.dropna()
+        exibir(px.bar(x=variacoes.index.astype(str), y=variacoes.values,
+                      color_discrete_sequence=[VERDE], labels={"x": "Mês", "y": "Variação (%)"}).update_yaxes(ticksuffix="%"))
+    else:
+        st.info("Selecione dois meses completos consecutivos com receita no mês anterior.")
+    st.caption("Comparação com o mês anterior. Meses parciais e variações sem base positiva ficam fora do gráfico.")
 with ranking:
     medida = st.radio("Ordenar por", ["Receita", "Unidades"], horizontal=True)
     for coluna, campo, titulo in zip(st.columns(2), ["categoria", "nome_produto"], ["Categorias", "10 principais produtos"]):
@@ -121,3 +140,48 @@ with detalhe:
     st.download_button("Baixar resumo em CSV", tabela.to_csv(sep=";", decimal=",").encode("utf-8-sig"),
                        "vendas.csv", "text/csv")
 
+
+with retencao:
+    st.subheader("Quem voltou a comprar?")
+    st.caption("Cada grupo começa na primeira compra observada dentro dos filtros. M1 é o mês seguinte. Meses parciais e futuros ficam em branco.")
+    atividade = dados[["id_cliente", "data_pedido"]].copy()
+    atividade["mes"] = atividade.data_pedido.dt.to_period("M")
+    atividade["grupo"] = atividade.groupby("id_cliente").mes.transform("min")
+    atividade["idade"] = atividade.mes.astype(int) - atividade.grupo.astype(int)
+    contagem = atividade.groupby(["grupo", "idade"]).id_cliente.nunique().unstack()
+    taxas = contagem.reindex(columns=range(13)).fillna(0).div(contagem[0], axis=0) * 100
+    taxas = taxas.loc[taxas.index.isin(completos)].copy()
+    for i in taxas:
+        taxas.loc[~(taxas.index + i).isin(completos), i] = float("nan")
+    if taxas.empty:
+        st.info("Amplie o período para incluir grupos de meses completos.")
+    else:
+        taxas.index = [f"{g} · {int(contagem.loc[g, 0])} clientes" for g in taxas.index]
+        taxas.columns = [f"M{i}" for i in taxas]
+        mapa = px.imshow(taxas, aspect="auto", text_auto=".0f", color_continuous_scale="Blues",
+                         labels={"color": "%", "x": "Meses desde a primeira compra", "y": "Grupo"})
+        mapa.update_layout(height=max(300, 30 * len(taxas) + 130))
+        st.plotly_chart(mapa, use_container_width=True)
+        st.caption("Percentual do grupo que comprou em cada mês. Um retorno pode ocorrer após uma pausa. Valores arredondados.")
+        st.download_button("Baixar retenção (%)", taxas.round(2).to_csv(sep=";", decimal=",").encode("utf-8-sig"), "retencao.csv")
+
+with segmentos:
+    st.subheader("Recência, frequência e valor")
+    banco = sqlite3.connect(":memory:")
+    try:
+        dados[["id_cliente", "id_pedido", "data_pedido", "preco_parcial"]].to_sql("itens", banco, index=False)
+        sql = arquivo.with_name("clientes.sql").read_text(encoding="utf-8-sig")
+        clientes = pd.read_sql_query(sql, banco, params={"fim": periodo[1].isoformat()})
+    finally:
+        banco.close()
+    recorrentes = clientes.pedidos.gt(1)
+    st.metric("Clientes com dois ou mais pedidos", br(100 * recorrentes.mean(), 1) + "%",
+              help="Percentual de clientes com mais de um pedido distinto no recorte.")
+    grupos = clientes.groupby("segmento").agg(
+        Clientes=("id_cliente", "size"), Dias=("dias", "median"),
+        Pedidos=("pedidos", "mean"), Receita=("valor", "sum")).sort_values("Receita", ascending=False)
+    grupos.index.name = "Segmento"
+    st.dataframe(grupos.round(2), use_container_width=True)
+    st.caption("Dias desde a última compra até o fim do filtro (mediana), pedidos por cliente (média) e receita total em reais.")
+    st.markdown("**Como interpretar** · Compra única tem prioridade. Entre os demais, os 33% menos recentes são candidatos à reativação. Destaques estão no terço superior das três medidas. Alto valor reúne os demais do terço superior em gasto. O restante aparece em Recorrentes. Empates compartilham a posição superior. Os cortes mudam com os filtros.")
+    st.download_button("Baixar segmentos", grupos.round(2).to_csv(sep=";", decimal=",").encode("utf-8-sig"), "rfm.csv")

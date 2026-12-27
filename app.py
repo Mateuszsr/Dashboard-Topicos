@@ -51,6 +51,7 @@ st.markdown("""
 </style>""", unsafe_allow_html=True)
 st.title("Vendas no varejo gamer")
 st.caption("Estudo acadêmico com dados simulados · Mateus Ramos e Antonio Gabriel")
+st.markdown("[Como os dados foram tratados e as métricas foram escolhidas ↗](https://github.com/Mateuszsr/Dashboard-Topicos/blob/main/DECISOES.md)")
 with st.expander(f"Qualidade dos dados · Pedidos excluídos ({len(falhas)})"):
     st.write("Antes dos filtros, somamos os itens de cada pedido. Excluímos pedidos com subtotal ausente, total inconsistente ou diferença superior a R$ 0,01.")
     st.dataframe(falhas, use_container_width=True)

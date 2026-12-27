@@ -1,6 +1,8 @@
 # Vendas no varejo gamer
 
-[**Abrir o dashboard interativo ↗**](https://dashboard-topicos-whveanvztaev75yijvuz6b.streamlit.app/) · Dados simulados
+[**Abrir o dashboard interativo ↗**](https://dashboard-topicos-whveanvztaev75yijvuz6b.streamlit.app/) · [**Como as decisões foram tomadas**](DECISOES.md) · Dados simulados
+
+**Em quanto tempo os clientes voltam?** Na série completa, 97,7% compraram mais de uma vez. Com 30 dias de acompanhamento, 24,5% fizeram o segundo pedido nesse prazo. O [estudo de caso](DECISOES.md) explica os denominadores, a exclusão de um pedido inconsistente e os limites da segmentação RFM.
 
 **Gadgets lidera em receita, enquanto Hardware vende mais unidades.** Entre 02/01/2018 e 15/03/2020, Gadgets faturou R$ 68,98 milhões com 41.846 unidades. Hardware vendeu 535 unidades a mais e faturou R$ 54,53 milhões. A diferença aparece no valor médio por unidade, cerca de R$ 1.648 contra R$ 1.287.
 

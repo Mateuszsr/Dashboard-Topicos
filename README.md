@@ -1,5 +1,7 @@
 # Vendas no varejo gamer
 
+[**Abrir o dashboard interativo ↗**](https://dashboard-topicos-whveanvztaev75yijvuz6b.streamlit.app/) · Dados simulados
+
 **Gadgets lidera em receita, enquanto Hardware vende mais unidades.** Entre 02/01/2018 e 15/03/2020, Gadgets faturou R$ 68,98 milhões com 41.846 unidades. Hardware vendeu 535 unidades a mais e faturou R$ 54,53 milhões. A diferença aparece no valor médio por unidade, cerca de R$ 1.648 contra R$ 1.287.
 
 ![Receita e unidades das cinco principais categorias](categorias.png)
@@ -24,7 +26,7 @@ No painel, compare receita e unidades na aba de categorias. Use os filtros later
 
 ## Execução local
 
-Com Python 3.11 e Git instalados, execute em um ambiente virtual.
+Com Python 3.13 e Git instalados, execute em um ambiente virtual.
 
 ```bash
 git clone https://github.com/Mateuszsr/Dashboard-Topicos.git

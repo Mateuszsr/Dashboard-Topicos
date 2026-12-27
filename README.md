@@ -1,0 +1,38 @@
+# Vendas no varejo gamer
+
+**Gadgets lidera em receita, enquanto Hardware vende mais unidades.** Entre 02/01/2018 e 15/03/2020, Gadgets faturou R$ 68,98 milhões com 41.846 unidades. Hardware vendeu 535 unidades a mais e faturou R$ 54,53 milhões. A diferença aparece no valor médio por unidade, cerca de R$ 1.648 contra R$ 1.287.
+
+![Receita e unidades das cinco principais categorias](categorias.png)
+
+## Decisão comercial
+
+Para planejar reposição, eu investigaria primeiro o giro dos produtos de Hardware. Para avaliar a exposição da receita, acompanharia Gadgets e Hardware em conjunto. As duas categorias concentram 51,2% das vendas em reais. Antes de definir descontos, seria preciso conhecer custos e margens.
+
+## Indicadores da base simulada
+
+| Receita | Pedidos distintos | Clientes distintos | Unidades | Ticket médio |
+|---:|---:|---:|---:|---:|
+| R$ 241.033.857 | 16.134 | 2.997 | 265.666 | R$ 14.939,50 |
+
+Cada linha representa um item de pedido. A receita soma `preco_parcial`. Somar `total_pedido` repetiria o valor para cada item. O ticket divide receita por pedidos distintos. Ao filtrar produtos ou categorias, o numerador inclui só os itens selecionados.
+
+Das 88.583 linhas originais, seis pertencem ao pedido 16135. Seus subtotais conhecidos somam R$ 9.817 frente a R$ 16.827 declarados. Mesmo estimando o item ausente em 2 × R$ 1.200, restam R$ 4.610 sem explicação. O painel exclui o pedido inteiro antes dos filtros e preserva o [CSV original](base_dashboard.csv).
+
+## Como explorar
+
+No painel, compare receita e unidades na aba de categorias. Use os filtros laterais para investigar produtos por UF e exporte a tabela agregada. A série termina em março parcial de 2020. Para comparar anos completos, ajuste as datas para períodos equivalentes.
+
+## Execução local
+
+Com Python 3.11 e Git instalados, execute em um ambiente virtual.
+
+```bash
+git clone https://github.com/Mateuszsr/Dashboard-Topicos.git
+cd Dashboard-Topicos
+python -m pip install -r requirements.txt
+python -m streamlit run app.py
+```
+
+O [aplicativo](app.py) lê o arquivo local com pandas e apresenta gráficos interativos com Plotly e Streamlit.
+
+Projeto acadêmico de **Mateus Ramos e Antonio Gabriel**, com dados simulados.

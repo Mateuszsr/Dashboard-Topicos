@@ -12,7 +12,7 @@ Uma equipe de CRM quer decidir quando entrar em contato com quem fez a primeira 
 
 **Decisão proposta** — Usar a recompra em 30 dias como indicador inicial de uma campanha de segunda compra. O prazo é uma hipótese comercial. Antes de escolher o dia do contato, vale examinar o intervalo entre pedidos por categoria. Um consumidor pode precisar de outro jogo bem antes de trocar de monitor.
 
-## 1. O que conta como venda?
+## Itens e pedidos
 
 O [CSV](base_dashboard.csv) contém 88.583 linhas de itens entre 02/01/2018 e 15/03/2020. Um pedido com três produtos pode ocupar três linhas. O campo `total_pedido` aparece em cada uma delas.
 
@@ -27,7 +27,7 @@ Nos pedidos válidos, somar essa coluna gera **R$ 1.685.270.577**. Somar `preco_
 
 Com um filtro de produto, o valor por pedido inclui apenas aquele produto. Para medir o valor da cesta completa dos compradores desse produto, seria preciso selecionar os pedidos correspondentes e recuperar todos os seus itens.
 
-## 2. Por que excluir um pedido inteiro?
+## O pedido 16135
 
 O [painel](app.py) confere os subtotais antes de aplicar filtros. Procura itens sem subtotal, pedidos sem um único total distinto preenchido e divergências acima de R$ 0,01.
 
@@ -35,7 +35,7 @@ No pedido **16135**, os cinco subtotais preenchidos somavam R$ 9.817. O sexto it
 
 Preencher com zero reduziria a receita registrada. Usar a média ignoraria o preço conhecido. A análise exclui as seis linhas desse pedido e preserva o arquivo original. Restam **88.577 itens**. Em uma operação real, a divergência seguiria para conferência com o sistema de origem.
 
-## 3. Por que 97,7% e 24,5% são compatíveis?
+## Recompra em 30 dias e no período completo
 
 Quem voltou depois de um ano conta na recorrência histórica. Para avaliar uma campanha de boas-vindas, interessa saber quem voltou dentro de uma janela comum.
 
@@ -43,7 +43,7 @@ O [cálculo complementar](recompra.py) considera o primeiro pedido observado e p
 
 Os 30 dias foram definidos para explorar uma hipótese. A base não informa satisfação, exposição a campanhas ou compras anteriores à série. A taxa histórica, sozinha, não comprova fidelidade.
 
-## 4. Como ler as coortes no painel
+## Leitura das coortes
 
 Abra **Retenção** sem filtros. Na linha de janeiro de 2019, os 187 clientes formam o denominador fixo.
 
@@ -56,7 +56,7 @@ A taxa pode subir porque alguém que pulou fevereiro pode comprar em abril. Uma 
 
 O mapa mostra até M12. Zero indica ausência de compras em mês observado. Células em branco representam meses sem acompanhamento completo. A primeira compra é recalculada dentro dos filtros, então o recorte de Hardware mede a primeira compra observada nessa categoria.
 
-## 5. Quem priorizar para uma ação comercial?
+## Segmentação de clientes
 
 A [consulta SQL](clientes.sql) agrupa os itens por cliente e calcula dias desde a última compra até o fim do filtro, frequência de pedidos distintos e gasto total. A função de janela `CUME_DIST()` posiciona cada cliente na distribuição do grupo. A ordem dos dias é decrescente para que compras recentes recebam pontuação maior.
 
@@ -72,7 +72,7 @@ O primeiro critério atendido no `CASE` determina o segmento.
 
 Os cortes são relativos e os empates recebem a mesma posição acumulada. Mesmo que todos tenham comprado recentemente, parte do grupo pode cair em Reativação. Antes de oferecer descontos aos 931 clientes, compararia a recência com o ciclo de compra da categoria e avaliaria a margem disponível.
 
-## 6. Quais conclusões resistem à revisão?
+## Limites da análise
 
 - **Crescimento.** A receita passou de R$ 11.075.381 em fevereiro de 2019 para R$ 12.478.204 em março, alta de 12,7%. O painel compara meses completos consecutivos e omite variações com base zero. O resultado descreve uma mudança e não identifica sua causa.
 - **Mix de produtos.** Gadgets liderou em receita e Hardware em unidades. Sem custos e margens, a liderança em lucro permanece desconhecida.

@@ -4,6 +4,10 @@
 
 Desenvolvi este painel com Antonio Gabriel em um projeto acadêmico. Usamos dados simulados de uma loja de produtos gamer, de 02/01/2018 a 15/03/2020.
 
+[![Painel com os filtros, indicadores e a série mensal da receita](figuras/painel.png)](https://dashboard-topicos-whveanvztaev75yijvuz6b.streamlit.app/)
+
+O gráfico termina em 15 de março de 2020. A queda no último ponto reflete um mês incompleto.
+
 Gadgets foi a categoria que mais faturou, com R$ 68,98 milhões e 41.846 unidades vendidas. Hardware vendeu 535 unidades a mais e faturou R$ 54,53 milhões. Comparando o preço médio por unidade, a diferença fica mais clara. Em Gadgets, a média foi de R$ 1.648 e, em Hardware, de R$ 1.287.
 
 ![Receita e unidades das cinco principais categorias](categorias.png)
